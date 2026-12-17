@@ -1,0 +1,46 @@
+1
+00:00:00,500 --> 00:00:02,000
+Downloaded from ExampleSubs.org - Sync by John
+
+2
+00:00:02,010 --> 00:00:04,500
+[DOOR SLAMS]
+JOHN:
+  >> Hello   there ,   friend !  
+
+3
+00:00:04,510 --> 00:00:07,000
+>> Are you   okay?
+>> I'm fine - Let's go.
+
+4
+00:00:07,100 --> 00:00:09,500
+- She told me
+to wait at the well-known store at -5 degrees.
+
+5
+00:00:10,000 --> 00:00:12,500
+...Wait.?!  What   happened,, really--
+
+6
+00:00:13,000 --> 00:00:15,500
+? Singing in the rain ?
+Check C# and #music in 2026.
+
+7
+00:00:16,000 --> 00:00:19,000
+سلام به همه 123 نفر!
+
+8
+00:00:19,100 --> 00:00:19,200
+This is a long subtitle line that should wrap into two lines.
+
+9
+00:00:20,000 --> 00:00:22,000
+(sighs deeply
+and walks away)
+
+10
+00:00:23,000 --> 00:00:25,000
+- Look over there!
+U.S.A. is fine.Next sentence here.

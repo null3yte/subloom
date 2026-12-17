@@ -1,0 +1,17 @@
+WEBVTT
+
+NOTE
+Sample WebVTT file for subloom E2E tests.
+
+STYLE
+::cue(.shout) {
+  color: #FF4444;
+}
+
+intro
+00:00:01.000 --> 00:00:03.500 align:center position:50%
+<i>Welcome aboard.</i>
+
+alert
+00:00:04.000 --> 00:00:06.500 line:10%
+<c.shout>WATCH OUT!</c>

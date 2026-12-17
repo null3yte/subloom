@@ -1,0 +1,18 @@
+; Leading comment before sections
+
+[events]
+FORMAT: Start, End, Style, Actor, Layer, Text
+; Comment inside events
+COMMENT: 0:00:00.00,0:00:01.00,Default,Editor,0,Keep this comment
+DIALOGUE: 0:00:01.00,0:00:03.50,Signs,Alice,2,{\pos(100,200)\1c&H00FF00&\clip(0,0,50,50)}Hello, world!\NSecond\nsoft\hline
+DIALOGUE: 0:00:04.00,0:00:06.00,Default,,0,{translator note}Cost {100
+DIALOGUE: 0:00:07.00,0:00:09.00,Default,,0,{\p1}m 0 0 l 100 0\Nm 100 100 l 0 100{\p0}
+DIALOGUE: 0:00:10.00,0:00:12.00,Default,,0,
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,48,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,10,1
+
+[Aegisub Project Garbage]
+Last Style Storage: Default
+Video File: episode01.mkv

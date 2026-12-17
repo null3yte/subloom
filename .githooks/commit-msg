@@ -1,0 +1,49 @@
+#!/bin/sh
+# Enforce Conventional Commits format on commit messages.
+
+msg_file="$1"
+subject=$(head -n1 "$msg_file" | tr -d '\r')
+
+# Allow Git-generated merge/revert/fixup/squash commits.
+case "$subject" in
+    Merge\ *|Revert\ *|fixup!\ *|squash!\ *)
+        exit 0
+        ;;
+esac
+
+pattern='^(feat|fix|refactor|perf|test|docs|chore|ci|build|style|revert)!?: [a-z0-9].+$'
+
+if ! printf '%s' "$subject" | grep -Eq "$pattern"; then
+    cat >&2 <<'EOF'
+ERROR: Invalid commit message format.
+
+Expected:
+  <type>: <imperative summary>
+
+Allowed types:
+  feat, fix, refactor, perf, test, docs, chore, ci, build, style, revert
+
+Rules:
+  - Lowercase after ": " (imperative mood, e.g. "add", "fix", "remove")
+  - Max 72 characters on the subject line
+  - No trailing period
+
+Examples:
+  feat: add StripSDH preset in llm/preset
+  fix: guard nil cue slice
+  chore: initial release v0.1.0
+EOF
+    exit 1
+fi
+
+case "$subject" in
+    *.)
+        echo "ERROR: Commit subject must not end with a period." >&2
+        exit 1
+        ;;
+esac
+
+if [ "${#subject}" -gt 72 ]; then
+    echo "ERROR: Commit subject exceeds 72 characters (${#subject})." >&2
+    exit 1
+fi
