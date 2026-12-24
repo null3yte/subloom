@@ -6,7 +6,7 @@ require (
 	github.com/invopop/jsonschema v0.14.0
 	github.com/openai/openai-go/v4 v4.11.0
 	github.com/stretchr/testify v1.12.1
-	google.golang.org/genai v1.83.0
+	google.golang.org/genai v1.85.0
 )
 
 require (
