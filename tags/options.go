@@ -21,9 +21,10 @@ const (
 )
 
 type config struct {
-	prefix string
-	scope  Scope
-	dedupe bool
+	prefix     string
+	scope      Scope
+	dedupe     bool
+	keepSimple bool
 }
 
 func defaultConfig() config {
@@ -33,7 +34,7 @@ func defaultConfig() config {
 	}
 }
 
-// Option configures Simplify behavior.
+// Option configures Simplify and SimplifyCues behavior.
 type Option func(*config)
 
 // WithPrefix sets the placeholder tag prefix (default "t"). Empty values are ignored.
@@ -59,9 +60,18 @@ func PerDocument() Option {
 	}
 }
 
-// Dedupe reuses the same placeholder when an identical native tag or pair is seen within the scope.
+// Dedupe reuses the same placeholder when an identical native tag or run is seen within the scope.
 func Dedupe() Option {
 	return func(c *config) {
 		c.dedupe = true
+	}
+}
+
+// KeepSimpleTags preserves bare simple formatting tags (<i>, <b>, <u>, <s> and
+// their closing counterparts, without attributes or classes) literally when not
+// coalesced with a complex tag.
+func KeepSimpleTags() Option {
+	return func(c *config) {
+		c.keepSimple = true
 	}
 }

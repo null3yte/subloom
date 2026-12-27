@@ -23,11 +23,7 @@ func (t *Table) Restore(doc *subloom.Document, policy RestorePolicy) (*subloom.D
 		return nil, ErrNilDocument
 	}
 
-	prefix := "t"
-	if t != nil && t.prefix != "" {
-		prefix = t.prefix
-	}
-
+	prefix := t.Prefix()
 	out := doc.Clone()
 	for i := range out.Cues {
 		if out.Cues[i].Comment {
@@ -37,7 +33,7 @@ func (t *Table) Restore(doc *subloom.Document, policy RestorePolicy) (*subloom.D
 			if out.Cues[i].Lines[j].IsDrawing() {
 				continue
 			}
-			restored, err := t.restoreLine(out.Cues[i].Lines[j], i, out.Cues[i].Index, prefix, policy)
+			restored, err := t.restoreLineAt(out.Cues[i].Lines[j], i, out.Cues[i].Index, prefix, policy)
 			if err != nil {
 				return nil, err
 			}
@@ -48,7 +44,39 @@ func (t *Table) Restore(doc *subloom.Document, policy RestorePolicy) (*subloom.D
 	return out, nil
 }
 
-func (t *Table) restoreLine(
+// RestoreLine parses text as a simplified line and restores placeholders for cueIndex
+// back into their original native subloom.Segment representation.
+func (t *Table) RestoreLine(cueIndex int, text string, policy RestorePolicy) (subloom.Line, error) {
+	cuePos := cueIndex
+	if pos, ok := t.cuePosForIndex(cueIndex); ok {
+		cuePos = pos
+	}
+	prefix := t.Prefix()
+	var line subloom.Line
+	if strings.IndexByte(text, '<') >= 0 {
+		line = subloom.NewSegmentedLine(ParseLine(text, prefix), false)
+	} else {
+		line = subloom.NewLine(text)
+	}
+	return t.restoreLineAt(line, cuePos, cueIndex, prefix, policy)
+}
+
+// RestoreCue splits text on newlines (normalizing CRLF) and restores every line
+// for cueIndex back into native subloom.Line values.
+func (t *Table) RestoreCue(cueIndex int, text string, policy RestorePolicy) ([]subloom.Line, error) {
+	parts := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
+	lines := make([]subloom.Line, len(parts))
+	for i, part := range parts {
+		line, err := t.RestoreLine(cueIndex, part, policy)
+		if err != nil {
+			return nil, err
+		}
+		lines[i] = line
+	}
+	return lines, nil
+}
+
+func (t *Table) restoreLineAt(
 	line subloom.Line,
 	cuePos, cueIndex int,
 	prefix string,
@@ -269,24 +297,35 @@ func buildRestoredSegments(
 			continue
 		}
 		if tok.literalIdx >= 0 {
-			segs = append(segs, origSegs[tok.literalIdx])
+			appendMergedSegment(&segs, origSegs[tok.literalIdx])
 			continue
 		}
 		if !tok.isPlaceholder {
-			if len(segs) > 0 && segs[len(segs)-1].Kind == subloom.SegmentText {
-				segs[len(segs)-1].Text += tok.text
-				continue
-			}
-			segs = append(segs, subloom.Segment{Kind: subloom.SegmentText, Text: tok.text})
+			appendMergedSegment(&segs, subloom.Segment{Kind: subloom.SegmentText, Text: tok.text})
 			continue
 		}
 
 		m, _ := t.lookup(cuePos, tok.id)
+		expanded := m.open
 		if tok.isClose {
-			segs = append(segs, m.close)
-		} else {
-			segs = append(segs, m.open)
+			expanded = m.close
+		}
+		for j := range expanded {
+			appendMergedSegment(&segs, expanded[j])
 		}
 	}
+	if len(segs) == 0 {
+		return []subloom.Segment{{Kind: subloom.SegmentText, Text: ""}}
+	}
 	return segs
+}
+
+func appendMergedSegment(out *[]subloom.Segment, seg subloom.Segment) {
+	if seg.Kind == subloom.SegmentText {
+		if n := len(*out); n > 0 && (*out)[n-1].Kind == subloom.SegmentText {
+			(*out)[n-1].Text += seg.Text
+			return
+		}
+	}
+	*out = append(*out, seg)
 }
